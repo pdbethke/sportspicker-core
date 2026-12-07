@@ -395,6 +395,24 @@ MUTANTS = [
         '    if outcome.detail is not None:\n',
         '    if False:\n',
     ),
+    (
+        'sportspicker_core/survivor.py',
+        "history: a member's loss is not read",
+        '        elif verdict is ELIMINATED:\n            out_in = index\n',
+        '        elif False:\n            out_in = index\n',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'history: rounds after the loss keep counting',
+        '        if out_in is not None:\n            continue\n',
+        '        if False:\n            continue\n',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'history: an unknown verdict is read as one',
+        '        if not isinstance(verdict, Verdict):\n            raise ValueError',
+        '        if False:\n            raise ValueError',
+    ),
 ]
 
 

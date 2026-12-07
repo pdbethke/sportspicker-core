@@ -60,7 +60,7 @@ corral certify --local --repo-dir . \
   -- python -m pytest tests_core -q
 ```
 
-The core suite is 156 tests and runs in about half a second on a bare system
+The core suite is 290 tests and runs in about half a second on a bare system
 Python with only `pytest` installed — no virtualenv, no services, no network.
 That matters in an offline jail, which binds `/usr` but not the home directory,
 so a venv is invisible inside it.
@@ -71,12 +71,12 @@ fresh interpreter and by reading the import statements.
 
 ## What to expect
 
-A hand-run dry pass — fifty-nine goal-violating mutants, the suite run against
-each — currently kills all fifty-nine:
+A hand-run dry pass — sixty-two goal-violating mutants, the suite run against
+each — currently kills all sixty-two:
 
 ```
 python scripts/mutation_dryrun.py
-kill rate: 59/59 = 1.00
+kill rate: 62/62 = 1.00
 ```
 
 Treat that as a floor, not a prediction — and here the floor has already been

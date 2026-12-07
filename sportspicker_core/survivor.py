@@ -14,6 +14,9 @@ Three pieces, each free of storage and clocks:
 - ``survivor_pick_error`` is the one-team-once rule.
 - ``survivor_pool`` reads the rounds in order and says who is alive, how
   many rounds each member survived, and the round that decided the pool.
+- ``survivor_history`` reads one member's verdicts alone: whether they are
+  still in. Not a pool of one, which is decided by the first round its
+  member survives, so a later loss would never count against them.
 
 What a survivor contest pays is not a rule here. It is one pot, the
 contest's whole budget, paid once the pool is decided with the rounds
@@ -61,6 +64,16 @@ class SurvivorStanding:
 
 
 @dataclasses.dataclass(frozen=True)
+class SurvivorHistory:
+    """One member's own run, whatever the rest of the pool did."""
+    alive: bool
+    #: Rounds whose pick won before the one that put the member out.
+    rounds_survived: int
+    #: Index of the round that put the member out; None while alive.
+    eliminated_in: int | None
+
+
+@dataclasses.dataclass(frozen=True)
 class SurvivorPool:
     standings: dict[int, SurvivorStanding]
     #: Index of the round that decided the pool; None while it is open.
@@ -97,6 +110,32 @@ def survivor_pick_error(team_id: int | None, used_team_ids: Iterable[int]) -> st
     if team_id in set(used_team_ids):
         return "that team has already been used in this survivor pool; each team once"
     return None
+
+
+def survivor_history(verdicts: Sequence[Verdict]) -> SurvivorHistory:
+    """
+    One member's run from their verdicts, round by round in order: out in
+    the first round they were ELIMINATED, with every round they SURVIVED
+    before it counted; still in while no verdict has put them out. A PENDING
+    round leaves them in, as it does in the pool, and does not hide a loss
+    in a later round. Verdicts after the loss are read and ignored.
+
+    The question a member's next pick asks ("am I still in?"), as apart
+    from the pool's ("has it been won?"), which ``survivor_pool`` answers.
+    For a pool not yet decided the two agree member by member.
+    """
+    survived = 0
+    out_in = None
+    for index, verdict in enumerate(verdicts):
+        if not isinstance(verdict, Verdict):
+            raise ValueError(f"{verdict!r} is not a survivor verdict")
+        if out_in is not None:
+            continue
+        if verdict is SURVIVED:
+            survived += 1
+        elif verdict is ELIMINATED:
+            out_in = index
+    return SurvivorHistory(alive=out_in is None, rounds_survived=survived, eliminated_in=out_in)
 
 
 def survivor_pool(entrants: Iterable[int], rounds: Sequence[Mapping[int, Verdict]]) -> SurvivorPool:

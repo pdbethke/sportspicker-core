@@ -11,6 +11,10 @@ The pool: who is still alive, how many rounds each member survived, and
 the round that decided it (one member left, or none, or no rounds left).
 Members who go out together tie, so they share whatever the pool pays.
 
+A member's own history: whether one member is still in, read from their
+verdicts alone. It is not a pool of one, which is decided by the first
+round its member survives, after which a loss would never count.
+
 The guarantee: a decided pool, paid as one pot through `award_round`, pays
 exactly that pot under every live strategy, a field where everyone went out
 in round one included.
@@ -21,7 +25,8 @@ import pytest
 
 from sportspicker_core import (
     ELIMINATED, PENDING, SURVIVED, FightResult, MatchOutcome, RoundScore, ScoringResult, Side,
-    award_round, normalization_registry, survivor_pick_error, survivor_pool, survivor_result,
+    award_round, normalization_registry, survivor_history, survivor_pick_error, survivor_pool,
+    survivor_result,
 )
 
 AWAY, HOME = 1, 2
@@ -162,6 +167,49 @@ class TestThePool:
     def test_an_unknown_verdict_is_refused(self):
         with pytest.raises(ValueError, match="verdict"):
             survivor_pool([1], [{1: "won"}])
+
+
+class TestAMembersHistory:
+    def test_no_rounds_yet_is_alive(self):
+        h = survivor_history([])
+        assert (h.alive, h.rounds_survived, h.eliminated_in) == (True, 0, None)
+
+    def test_a_loss_after_wins_puts_the_member_out_in_that_round(self):
+        # The bug this exists for: a pool of one reads this member as alive.
+        assert survivor_pool([7], [{7: SURVIVED}, {7: SURVIVED}, {7: ELIMINATED}]).standings[7].alive
+        h = survivor_history([SURVIVED, SURVIVED, ELIMINATED])
+        assert (h.alive, h.rounds_survived, h.eliminated_in) == (False, 2, 2)
+
+    def test_verdicts_after_the_loss_are_ignored(self):
+        h = survivor_history([ELIMINATED, SURVIVED, SURVIVED])
+        assert (h.alive, h.rounds_survived, h.eliminated_in) == (False, 0, 0)
+
+    def test_a_pending_round_keeps_the_member_in(self):
+        h = survivor_history([SURVIVED, PENDING])
+        assert (h.alive, h.rounds_survived, h.eliminated_in) == (True, 1, None)
+
+    def test_a_later_loss_counts_while_an_earlier_round_is_pending(self):
+        # Rounds can be scored out of order; the loss is a loss either way,
+        # as it is in the pool.
+        h = survivor_history([PENDING, ELIMINATED])
+        assert (h.alive, h.eliminated_in) == (False, 1)
+        assert survivor_pool([1, 2], [{1: PENDING, 2: SURVIVED}, {1: ELIMINATED, 2: SURVIVED}]
+                             ).standings[1].eliminated_in == 1
+
+    def test_an_unknown_verdict_is_refused(self):
+        with pytest.raises(ValueError, match="not a survivor verdict"):
+            survivor_history([SURVIVED, "survived"])
+
+    def test_it_agrees_with_an_undecided_pool_member_by_member(self):
+        rounds = [{1: SURVIVED, 2: SURVIVED, 3: ELIMINATED},
+                  {1: PENDING, 2: SURVIVED, 3: SURVIVED},
+                  {1: SURVIVED, 2: ELIMINATED, 3: SURVIVED}]
+        pool = survivor_pool([1, 2, 3], rounds)
+        assert pool.decided_in is None
+        for m, standing in pool.standings.items():
+            h = survivor_history([r[m] for r in rounds])
+            assert (h.alive, h.rounds_survived, h.eliminated_in) == (
+                standing.alive, standing.rounds_survived, standing.eliminated_in)
 
 
 class TestTheGuaranteeHolds:

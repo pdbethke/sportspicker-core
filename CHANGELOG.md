@@ -6,6 +6,15 @@ tagged `vX.Y.Z` on this repository. The package is not published to PyPI;
 depend on a tag's archive, for example
 `sportspicker-core @ https://github.com/pdbethke/sportspicker-core/archive/refs/tags/v0.3.0.tar.gz`.
 
+## Unreleased
+
+- `survivor_history(verdicts)` reads one member's run from their own
+  verdicts: out in the first round they were eliminated, with the rounds
+  they survived before it. It answers "is this member still in?", which a
+  pool of one cannot: `survivor_pool` decides a pool of one in the first
+  round its member survives, and reads nothing after. `SurvivorHistory`
+  holds the answer.
+
 ## 0.3.0 — breaking
 
 Values the library used to choose on its callers' behalf must now be given.
