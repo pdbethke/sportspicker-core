@@ -7,7 +7,7 @@ Scoring model:
     winner                      1
     winner + method             2
     winner + round              2
-    winner + method + round     5   (jackpot)
+    winner + method + round     5   (jackpot; a decision pick has no round, so tops out at 2)
     wrong winner                0
     draw / no contest           1   (everyone)
 """
@@ -81,6 +81,36 @@ class TestMmaScoringEngine:
         result = engine.score_pick(
             make_pick(FIGHTER, method="submission", round=3),
             make_match(winner=FIGHTER, method="submission", round=3),
+        )
+
+        assert result.points_earned == 5
+
+    @pytest.mark.parametrize("picked, ended", [
+        ("decision", "decision"), ("decision", "unanimous"), ("split", "decision"),
+    ])
+    def test_a_decision_with_the_last_round_is_one_prediction_not_two(self, engine, picked, ended):
+        """A decision always ends in the last round, so naming it adds nothing."""
+        result = engine.score_pick(
+            make_pick(FIGHTER, method=picked, round=3),
+            make_match(winner=FIGHTER, method=ended, round=3),
+        )
+
+        assert result.points_earned == 2
+
+    def test_a_decision_picks_round_earns_nothing_when_the_fight_is_finished(self, engine):
+        """"Decision, round 3" is not a bet on a round 3 knockout."""
+        result = engine.score_pick(
+            make_pick(FIGHTER, method="decision", round=3),
+            make_match(winner=FIGHTER, method="ko", round=3),
+        )
+
+        assert result.points_earned == 1
+
+    @pytest.mark.parametrize("method", ["ko", "submission", "dq"])
+    def test_every_finish_called_in_its_round_is_a_jackpot(self, engine, method):
+        result = engine.score_pick(
+            make_pick(FIGHTER, method=method, round=3),
+            make_match(winner=FIGHTER, method=method, round=3),
         )
 
         assert result.points_earned == 5
