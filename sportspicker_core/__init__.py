@@ -20,7 +20,7 @@ from .awards import (
 from .budgets import resolve_budgets
 from .engines import (
     BaseScoringEngine, BinaryScoringEngine, FightResult, MatchOutcome,
-    MmaScoringEngine, PickInput, ScoringResult, Side,
+    MmaScoringEngine, PickInput, ScoringResult, Side, all_in_points,
 )
 from .formats import confidence_points, confidence_slate_error
 from .spreads import against_the_spread, check_line
@@ -47,7 +47,7 @@ __all__ = [
     "min_participants_mode", "pot_for", "round_pots", "to_amount",
     "resolve_budgets",
     "BaseScoringEngine", "BinaryScoringEngine", "MmaScoringEngine", "ScoringResult",
-    "FightResult", "MatchOutcome", "PickInput", "Side",
+    "FightResult", "MatchOutcome", "PickInput", "Side", "all_in_points",
     "confidence_points", "confidence_slate_error", "against_the_spread", "check_line",
     "ELIMINATED", "PENDING", "SURVIVED", "SurvivorHistory", "SurvivorPool", "SurvivorStanding", "Verdict",
     "survivor_history", "survivor_pick_error", "survivor_pool", "survivor_result",

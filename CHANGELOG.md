@@ -8,10 +8,13 @@ depend on a tag's archive, for example
 
 ## Unreleased
 
-- MMA: a decision pick's round is not scored, so a decision called right earns
-  2, not the 5-point jackpot. A decision always ends in the last scheduled
-  round, so "decision, last round" was one prediction paid as two. Calling a
-  finish in its round still earns 5.
+- MMA: a decision has no round to call, because it always ends in the last
+  one. A decision called right earns 2, not the 5-point jackpot, and no round
+  scores when a fight goes the distance, whatever method was picked. Calling
+  a finish in its round still earns 5.
+- `all_in_points(result, match)`: what a fight pick earns when its member
+  staked it whole: 10 if the winner, method and round are all right, 0 if
+  anything is wrong. A draw or no contest still credits everyone 1.
 - `survivor_history(verdicts)` reads one member's run from their own
   verdicts: out in the first round they were eliminated, with the rounds
   they survived before it. It answers "is this member still in?", which a

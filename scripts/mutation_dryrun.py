@@ -188,8 +188,26 @@ MUTANTS = [
     (
         "sportspicker_core/engines/mma.py",
         "a jackpot pays the same as a single bonus",
-        "        if correct_method and correct_round:\n            points = 5  # Jackpot",
-        "        if correct_method and correct_round:\n            points = 2  # Jackpot",
+        "        if correct_method and correct_round:\n            points = _JACKPOT",
+        "        if correct_method and correct_round:\n            points = 2",
+    ),
+    (
+        "sportspicker_core/engines/mma.py",
+        "a fight that goes the distance pays for calling its last round",
+        '            "decision" not in (predicted_method, method)',
+        '            "decision" != predicted_method',
+    ),
+    (
+        "sportspicker_core/engines/mma.py",
+        "a decision pick's round is scored",
+        '            "decision" not in (predicted_method, method)',
+        '            "decision" != method',
+    ),
+    (
+        "sportspicker_core/engines/mma.py",
+        "a missed all in keeps what the pick would have earned",
+        "points_earned=2 * _JACKPOT if won else 0)",
+        "points_earned=2 * _JACKPOT if won else result.points_earned)",
     ),
     (
         "sportspicker_core/engines/mma.py",

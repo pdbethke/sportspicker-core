@@ -71,12 +71,12 @@ fresh interpreter and by reading the import statements.
 
 ## What to expect
 
-A hand-run dry pass — sixty-two goal-violating mutants, the suite run against
-each — currently kills all sixty-two:
+A hand-run dry pass — sixty-five goal-violating mutants, the suite run against
+each — currently kills all sixty-five:
 
 ```
 python scripts/mutation_dryrun.py
-kill rate: 62/62 = 1.00
+kill rate: 65/65 = 1.00
 ```
 
 Treat that as a floor, not a prediction — and here the floor has already been

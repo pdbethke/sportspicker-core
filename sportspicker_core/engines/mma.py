@@ -6,10 +6,14 @@ Scoring model:
   - Correct winner + correct method:   2 points  (1 + 1 bonus)
   - Correct winner + correct round:    2 points  (1 + 1 bonus)
   - Correct winner + method + round:   5 points  (jackpot)
-  - A decision pick has no round:      2 points at most. A decision always ends in
-    the last round, so naming it is no second prediction, and it is not scored.
+  - A decision has no round to call:   it always ends in the last one. So a decision
+    pick tops out at 2 points, and no round scores when the fight goes the distance.
   - Wrong winner:                      0 points
   - Draw/no-contest:                   1 point for everyone (like ties in team sports)
+
+All in (``all_in_points``): a pick staked whole pays twice the jackpot when the
+winner, method and round are all right, and nothing otherwise. How many picks a
+member may stake so is the caller's rule; the engine sees one pick.
 
 Tiebreaker:
   If the pick has predicted_home_score set, it's interpreted as a total fight time
@@ -18,8 +22,15 @@ Tiebreaker:
 A fight with no FightResult, or a result or pick naming someone who was not in
 the fight, raises rather than scoring zero for everyone.
 """
+import dataclasses
+
 from .base import BaseScoringEngine, ScoringResult
 from .inputs import FightResult, MatchOutcome, PickInput
+
+
+#: What an engine result can pay: wrong, winner, one bonus, jackpot.
+_JACKPOT = 5
+_PAYS = (0, 1, 2, _JACKPOT)
 
 
 class MmaScoringEngine(BaseScoringEngine):
@@ -38,7 +49,7 @@ class MmaScoringEngine(BaseScoringEngine):
         self.check_in_match(pick.picked_team_id, match, "the pick")
 
         # Draw / no-contest — everyone gets credit
-        if result.method in ("draw", "no_contest") or result.winner_id is None:
+        if nobody_won(result):
             return ScoringResult(is_correct=True, points_earned=1, tiebreaker_score=None)
 
         # Check winner
@@ -47,18 +58,16 @@ class MmaScoringEngine(BaseScoringEngine):
 
         # Winner is correct — calculate bonus points
         predicted_method = self._normalize_method(pick.predicted_method or "")
-        correct_method = bool(
-            predicted_method
-            and predicted_method == self._normalize_method(result.method)
-        )
+        method = self._normalize_method(result.method)
+        correct_method = bool(predicted_method and predicted_method == method)
         correct_round = (
-            predicted_method != "decision"
+            "decision" not in (predicted_method, method)
             and pick.predicted_round is not None
             and pick.predicted_round == result.round
         )
 
         if correct_method and correct_round:
-            points = 5  # Jackpot
+            points = _JACKPOT
         elif correct_method or correct_round:
             points = 2  # Winner + one bonus
         else:
@@ -90,3 +99,30 @@ class MmaScoringEngine(BaseScoringEngine):
         if method in ("dq", "disqualification"):
             return "dq"
         return method
+
+
+def nobody_won(fight: FightResult) -> bool:
+    """A draw or a no contest: every pick on it is credited alike."""
+    return fight.method in ("draw", "no_contest") or fight.winner_id is None
+
+
+def all_in_points(result: ScoringResult, match: MatchOutcome) -> ScoringResult:
+    """
+    The result of a pick its member went all in on: twice the jackpot if the
+    engine paid the jackpot, nothing if it paid less.
+
+    `result` is what ``MmaScoringEngine`` said of the pick on `match`; anything
+    it could not have said raises. Correctness (was the winner right?) and the
+    tiebreaker pass through unchanged. A draw or no contest is left as it is:
+    nobody could have called it, so nothing was at stake.
+    """
+    if not isinstance(result, ScoringResult):
+        raise TypeError(f"result must be a ScoringResult, not {type(result).__name__}")
+    if not isinstance(match.detail, FightResult):
+        raise ValueError("only a fight can be gone all in on: its match needs a FightResult")
+    if result.points_earned not in _PAYS:
+        raise ValueError(f"the MMA engine never pays {result.points_earned}")
+    if nobody_won(match.detail):
+        return result
+    won = result.points_earned == _JACKPOT
+    return dataclasses.replace(result, points_earned=2 * _JACKPOT if won else 0)
