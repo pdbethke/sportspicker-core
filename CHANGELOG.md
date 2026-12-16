@@ -8,6 +8,10 @@ depend on a tag's archive, for example
 
 ## Unreleased
 
+- MMA: a decision pick's round is not scored, so a decision called right earns
+  2, not the 5-point jackpot. A decision always ends in the last scheduled
+  round, so "decision, last round" was one prediction paid as two. Calling a
+  finish in its round still earns 5.
 - `survivor_history(verdicts)` reads one member's run from their own
   verdicts: out in the first round they were eliminated, with the rounds
   they survived before it. It answers "is this member still in?", which a

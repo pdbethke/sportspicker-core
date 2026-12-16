@@ -6,6 +6,8 @@ Scoring model:
   - Correct winner + correct method:   2 points  (1 + 1 bonus)
   - Correct winner + correct round:    2 points  (1 + 1 bonus)
   - Correct winner + method + round:   5 points  (jackpot)
+  - A decision pick has no round:      2 points at most. A decision always ends in
+    the last round, so naming it is no second prediction, and it is not scored.
   - Wrong winner:                      0 points
   - Draw/no-contest:                   1 point for everyone (like ties in team sports)
 
@@ -44,12 +46,14 @@ class MmaScoringEngine(BaseScoringEngine):
             return ScoringResult(is_correct=False, points_earned=0, tiebreaker_score=None)
 
         # Winner is correct — calculate bonus points
+        predicted_method = self._normalize_method(pick.predicted_method or "")
         correct_method = bool(
-            pick.predicted_method
-            and self._normalize_method(pick.predicted_method) == self._normalize_method(result.method)
+            predicted_method
+            and predicted_method == self._normalize_method(result.method)
         )
         correct_round = (
-            pick.predicted_round is not None
+            predicted_method != "decision"
+            and pick.predicted_round is not None
             and pick.predicted_round == result.round
         )
 
