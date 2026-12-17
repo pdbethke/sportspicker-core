@@ -8,6 +8,12 @@ depend on a tag's archive, for example
 
 ## Unreleased
 
+- `missed.py`: what a member who did not pick gets. `auto_pick_side` names the
+  side an auto-pick takes (home, away, the favourite on the line, or a random
+  side that never changes for the same seed) or None when there is none;
+  `fill_confidence` gives auto-picks the lowest unused stakes;
+  `replacement_points` is the round's lowest score less a penalty, never below
+  zero.
 - MMA: a decision has no round to call, because it always ends in the last
   one. A decision called right earns 2, not the 5-point jackpot, and no round
   scores when a fight goes the distance, whatever method was picked. Calling
