@@ -8,6 +8,14 @@ depend on a tag's archive, for example
 
 ## Unreleased
 
+- `brackets.py`: a knockout tree a member fills in whole. A `Slot` is one game
+  whose sides are a seeded team or the winner of an earlier slot, so byes are
+  carried. `bracket_error` says whether slots make one whole tree;
+  `slot_teams` and `winner_error` say who is in a game and who can win it;
+  `stale_winners` names the results a correction leaves hanging;
+  `bracket_pick_errors` holds a member's picks to their own tree;
+  `bracket_points` and `pick_state` say what a pick earned and how it stands;
+  `doubling_points` is the usual per-round suggestion.
 - `missed.py`: what a member who did not pick gets. `auto_pick_side` names the
   side an auto-pick takes (home, away, the favourite on the line, or a random
   side that never changes for the same seed) or None when there is none;

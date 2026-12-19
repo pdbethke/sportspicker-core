@@ -34,6 +34,7 @@ Ranked by how much they would hurt if silently wrong.
 | `sportspicker_core/spreads.py` | whether a pick covered the line, and that a push is right for everyone |
 | `sportspicker_core/survivor.py` | who is still alive in a survivor pool, how long each lasted, and when it was decided; a tie eliminates |
 | `sportspicker_core/missed.py` | what a member who did not pick gets: an auto-pick's side and stake, or the round's lowest score less a penalty |
+| `sportspicker_core/brackets.py` | a bracket that scores what could not have happened: a pick of a team that was never in the game, or a later result left standing after the one under it was corrected |
 | `sportspicker_core/engines/mma.py` | winner + method + round scoring, draw and no-contest handling |
 | `sportspicker_core/budgets.py` | whether adding a contest devalues the ones already in a group |
 | `sportspicker_core/registry.py` | which engine a sport resolves to; an unregistered sport must be refused, never scored by a fallback |

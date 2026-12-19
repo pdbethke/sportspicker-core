@@ -17,6 +17,10 @@ from .awards import (
     Award, award_round, competition_ranks, effective_pot, min_participants_mode,
     pot_for, round_pots, to_amount,
 )
+from .brackets import (
+    Slot, bracket_error, bracket_pick_errors, bracket_points, doubling_points, pick_state,
+    slot_teams, stale_winners, winner_error,
+)
 from .budgets import resolve_budgets
 from .engines import (
     BaseScoringEngine, BinaryScoringEngine, FightResult, MatchOutcome,
@@ -47,6 +51,8 @@ __all__ = [
     "Award", "award_round", "competition_ranks", "effective_pot",
     "min_participants_mode", "pot_for", "round_pots", "to_amount",
     "resolve_budgets",
+    "Slot", "bracket_error", "bracket_pick_errors", "bracket_points", "doubling_points",
+    "pick_state", "slot_teams", "stale_winners", "winner_error",
     "BaseScoringEngine", "BinaryScoringEngine", "MmaScoringEngine", "ScoringResult",
     "FightResult", "MatchOutcome", "PickInput", "Side", "all_in_points",
     "confidence_points", "confidence_slate_error", "against_the_spread", "check_line",
