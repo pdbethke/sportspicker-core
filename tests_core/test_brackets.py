@@ -9,9 +9,10 @@ was corrected. Each of those looks like any other point on the table.
 import pytest
 
 from sportspicker_core import (
-    Slot, bracket_error, bracket_pick_errors, bracket_points, doubling_points,
-    pick_state, slot_teams, stale_winners, winner_error,
+    Pool, Slot, bracket_error, bracket_pick_errors, bracket_points, doubling_points,
+    pick_state, slot_teams, stale_winners, top_against_bottom, winner_error,
 )
+from sportspicker_core.brackets import OPEN, OUT, RIGHT, WRONG
 
 T = Slot.seeded
 W = Slot.winner_of
@@ -235,3 +236,173 @@ class TestHowAPickStands:
 
     def test_a_team_with_a_bye_is_open_until_its_game(self):
         assert pick_state(with_a_bye(), {10: 1}, 20, 5) == "open"
+
+
+# --- Re-seeding: a pool fills one round's slots from its entrants by seed -------------------
+
+P = Slot.from_pool
+
+
+def conference():
+    """
+    One NFL conference. Team n is seed n. Wild card: 2 v 7, 3 v 6, 4 v 5; seed 1
+    waits. The divisional round re-seeds: the best seed left meets the worst, the
+    other two meet. Then the conference final between the divisional winners.
+    """
+    seeds = {n: n for n in range(1, 8)}
+    return [
+        Slot(10, 0, T(2), T(7)),
+        Slot(11, 0, T(3), T(6)),
+        Slot(12, 0, T(4), T(5)),
+        Pool(1, 1, (T(1), W(10), W(11), W(12)), seeds),
+        Slot(20, 1, P(1, 0), P(1, 3)),
+        Slot(21, 1, P(1, 1), P(1, 2)),
+        Slot(30, 2, W(20), W(21)),
+    ]
+
+
+class TestARe_seededTreeIsWhole:
+    def test_a_conference_is(self):
+        assert bracket_error(conference()) is None
+
+    def test_top_against_bottom_pairs_the_places(self):
+        assert top_against_bottom(4) == [(0, 3), (1, 2)]
+        assert top_against_bottom(8) == [(0, 7), (1, 6), (2, 5), (3, 4)]
+
+    def test_top_against_bottom_needs_an_even_number_of_two_or_more(self):
+        for n in (0, 1, 3):
+            with pytest.raises(ValueError):
+                top_against_bottom(n)
+
+    def test_a_pool_entrant_is_a_seeded_team_or_an_earlier_winner(self):
+        with pytest.raises(TypeError):
+            Pool(1, 1, (T(1), P(2, 0)), {1: 1})
+
+    def test_a_pool_has_entrants(self):
+        with pytest.raises(ValueError):
+            Pool(1, 1, (), {})
+
+    def test_a_place_counts_from_zero(self):
+        with pytest.raises(ValueError):
+            P(1, -1)
+
+    def test_a_side_names_a_pool_that_is_in_the_bracket(self):
+        tree = [s for s in conference() if not isinstance(s, Pool)]
+        assert "pool 1" in bracket_error(tree)
+
+    def test_every_place_is_filled_once(self):
+        tree = conference()
+        tree[5] = Slot(21, 1, P(1, 1), P(1, 1))
+        assert "place 1" in bracket_error(tree)
+
+    def test_a_place_past_the_entrants_is_refused(self):
+        tree = conference()
+        tree[5] = Slot(21, 1, P(1, 1), P(1, 4))
+        assert "place 4" in bracket_error(tree)
+
+    def test_a_pool_fills_slots_of_its_own_round(self):
+        tree = conference()
+        tree[3] = Pool(1, 2, (T(1), W(10), W(11), W(12)), {n: n for n in range(1, 8)})
+        assert "round" in bracket_error(tree)
+
+    def test_an_entrant_comes_from_an_earlier_round(self):
+        tree = conference()
+        tree[3] = Pool(1, 1, (T(1), W(10), W(11), W(20)), {n: n for n in range(1, 8)})
+        assert "earlier round" in bracket_error(tree)
+
+    def test_a_winner_goes_on_once_whether_to_a_game_or_a_pool(self):
+        tree = conference() + [Slot(31, 2, W(10), T(9))]
+        assert "feeds two" in bracket_error(tree)
+
+    def test_a_team_seeded_in_a_pool_counts_as_seeded(self):
+        tree = conference()
+        tree[3] = Pool(1, 1, (T(2), W(10), W(11), W(12)), {n: n for n in range(1, 8)})
+        assert "seeded twice" in bracket_error(tree)
+
+    def test_every_team_that_can_reach_a_pool_has_a_seed(self):
+        tree = conference()
+        tree[3] = Pool(1, 1, (T(1), W(10), W(11), W(12)), {n: n for n in range(1, 7)})
+        assert "team 7" in bracket_error(tree)
+
+    def test_seeds_in_a_pool_are_distinct(self):
+        tree = conference()
+        seeds = {n: n for n in range(1, 8)} | {7: 6}
+        tree[3] = Pool(1, 1, (T(1), W(10), W(11), W(12)), seeds)
+        assert "seed 6" in bracket_error(tree)
+
+    def test_every_place_is_in_a_game(self):
+        # Slot 21 takes a team seeded there in place of the pool's middle two.
+        tree = conference()
+        tree[5] = Slot(21, 1, T(8), T(9))
+        assert "place 1 of pool 1 is in no game" in bracket_error(tree)
+
+    def test_a_bracket_holds_only_slots_and_pools(self):
+        with pytest.raises(TypeError):
+            bracket_error(four() + ["a final"])
+
+    def test_a_pool_id_is_used_once(self):
+        tree = conference() + [Pool(1, 1, (T(8), T(9)), {8: 1, 9: 2})]
+        assert "pool 1" in bracket_error(tree)
+
+
+class TestRe_seedingFromResults:
+    def test_the_top_seed_waits_until_every_wild_card_game_is_decided(self):
+        teams = slot_teams(conference(), {10: 2, 11: 3})
+        assert teams[20] == (None, None) and teams[21] == (None, None)
+
+    def test_the_top_seed_meets_the_lowest_seed_left(self):
+        teams = slot_teams(conference(), {10: 7, 11: 3, 12: 4})
+        assert teams[20] == (1, 7)
+        assert teams[21] == (3, 4)
+
+    def test_when_the_favourites_win_the_top_seed_meets_the_fourth(self):
+        teams = slot_teams(conference(), {10: 2, 11: 3, 12: 4})
+        assert teams[20] == (1, 4) and teams[21] == (2, 3)
+
+    def test_a_winner_is_one_of_the_re_seeded_pair(self):
+        winners = {10: 7, 11: 3, 12: 4}
+        assert winner_error(conference(), winners, 20, 7) is None
+        assert "not in slot 20" in winner_error(conference(), winners, 20, 3)
+
+    def test_a_corrected_wild_card_result_makes_the_re_seeded_results_stale(self):
+        # 7 beat 2, then the top seed beat 7. The wild card is corrected: 2 won.
+        # The top seed now met 4, so the divisional result no longer follows.
+        assert stale_winners(conference(), {10: 2, 11: 3, 12: 4, 20: 1}) == set()
+        assert stale_winners(conference(), {10: 2, 11: 3, 12: 4, 21: 7}) == {21}
+
+    def test_a_correction_that_reorders_the_pool_reaches_the_other_game_too(self):
+        # 7, 3 and 4 won: the top seed met 7, and 4 beat 3. Corrected, 2 beat 7:
+        # now the top seed meets 4 and 2 meets 3, so 4's divisional win is stale.
+        winners = {10: 7, 11: 3, 12: 4, 20: 1, 21: 4}
+        corrected = winners | {10: 2}
+        assert stale_winners(conference(), corrected) == {21}
+
+
+class TestRe_seedingFromAMembersOwnPicks:
+    def test_picks_follow_the_members_own_wild_card_winners(self):
+        picks = {10: 7, 11: 6, 12: 5, 20: 1, 21: 5}
+        # Their winners are 7, 6 and 5: the top seed meets 7, and 5 meets 6.
+        assert bracket_pick_errors(conference(), picks) == {}
+
+    def test_a_pick_from_a_pairing_their_picks_do_not_make_is_refused(self):
+        picks = {10: 7, 11: 6, 12: 5, 20: 1, 21: 7}
+        assert 21 in bracket_pick_errors(conference(), picks)
+
+    def test_a_re_seeded_pick_needs_every_wild_card_pick_under_it(self):
+        picks = {10: 7, 11: 6, 20: 1}
+        assert 20 in bracket_pick_errors(conference(), picks)
+
+    def test_a_pick_stands_out_once_its_team_has_lost(self):
+        assert pick_state(conference(), {10: 2, 11: 3, 12: 4}, 30, 7) == OUT
+
+    def test_a_pick_is_open_while_its_team_is_alive(self):
+        assert pick_state(conference(), {10: 7}, 30, 7) == OPEN
+
+    def test_a_re_seeded_pick_is_right_or_wrong_on_the_real_pairing(self):
+        winners = {10: 7, 11: 3, 12: 4, 20: 1}
+        assert pick_state(conference(), winners, 20, 1) == RIGHT
+        assert pick_state(conference(), winners, 20, 7) == WRONG
+
+
+def test_a_fixed_tree_needs_no_pool():
+    assert bracket_error(four()) is None
