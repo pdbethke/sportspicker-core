@@ -8,6 +8,12 @@ depend on a tag's archive, for example
 
 ## Unreleased
 
+- `brackets.py`: a bracket can re-seed between rounds. A `Pool` fills one
+  round's slots from its entrants (seeded teams or earlier winners) ranked
+  by its seeds once all are known; a side `Slot.from_pool(pool, place)` holds
+  the place-th best seed left. `top_against_bottom(n)` gives the usual
+  pairing of places. Every bracket function takes slots and pools together;
+  a fixed tree has no pools and behaves as before.
 - `brackets.py`: a knockout tree a member fills in whole. A `Slot` is one game
   whose sides are a seeded team or the winner of an earlier slot, so byes are
   carried. `bracket_error` says whether slots make one whole tree;
