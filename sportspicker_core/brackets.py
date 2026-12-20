@@ -7,9 +7,10 @@ fixed tree is carried (a plain one, or one with byes: a team seeded into a
 later round), and so is a tournament that re-seeds between rounds.
 
 A pool re-seeds one round. Its entrants are teams seeded there or winners of
-earlier slots; once all of them are known they are ranked by seed, and a
-side that is "place k of pool p" holds the k-th best seed left (place 0 the
-best). The NFL's divisional round is a pool of four: the top seed and the
+earlier slots, ranked by seed, and a side that is "place k of pool p" holds
+the k-th best seed left (place 0 the best). A place is known once the teams
+above it are known and outrank every team that could still arrive, so a top
+seed waiting out the first round holds place 0 from the start. The NFL's divisional round is a pool of four: the top seed and the
 three wild-card winners, paired best against worst (``top_against_bottom``).
 A pool carries the seeds of every team that can reach it.
 
@@ -291,9 +292,16 @@ def _side_team(side, winners: Mapping[int, int], tree: _Tree) -> int | None:
     if isinstance(side, _PoolSide):
         pool = tree.pools[side.pool]
         teams = [_side_team(e, winners, tree) for e in pool.entrants]
-        if None in teams:
-            return None
-        return sorted(teams, key=pool.seeds.__getitem__)[side.place]
+        known = sorted((t for t in teams if t is not None), key=pool.seeds.__getitem__)
+        if len(known) == len(teams):
+            return known[side.place]
+        # A place is settled early when the known teams above it outrank every
+        # team that could still arrive: the top seed waiting out a wild-card
+        # round holds place 0 from the start.
+        floor = min(pool.seeds[t] for entrant, team in zip(pool.entrants, teams) if team is None
+                    for t in _reaching([entrant], tree.slots, tree.pools))
+        settled = [t for t in known if pool.seeds[t] < floor]
+        return settled[side.place] if side.place < len(settled) else None
     return side.team if side.feeder is None else winners.get(side.feeder)
 
 

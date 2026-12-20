@@ -506,8 +506,14 @@ MUTANTS = [
     (
         'sportspicker_core/brackets.py',
         'brackets — re-seeding: a pool ranks its entrants worst first',
-        '        return sorted(teams, key=pool.seeds.__getitem__)[side.place]',
-        '        return sorted(teams, key=pool.seeds.__getitem__, reverse=True)[side.place]',
+        '        known = sorted((t for t in teams if t is not None), key=pool.seeds.__getitem__)',
+        '        known = sorted((t for t in teams if t is not None), key=pool.seeds.__getitem__, reverse=True)',
+    ),
+    (
+        'sportspicker_core/brackets.py',
+        'brackets — re-seeding: a place is filled before the teams that could still arrive are known',
+        '        return settled[side.place] if side.place < len(settled) else None',
+        '        return known[side.place] if side.place < len(known) else None',
     ),
     (
         'sportspicker_core/brackets.py',

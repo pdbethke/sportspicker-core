@@ -346,9 +346,24 @@ class TestARe_seededTreeIsWhole:
 
 
 class TestRe_seedingFromResults:
-    def test_the_top_seed_waits_until_every_wild_card_game_is_decided(self):
-        teams = slot_teams(conference(), {10: 2, 11: 3})
-        assert teams[20] == (None, None) and teams[21] == (None, None)
+    def test_the_top_seed_is_in_its_game_before_any_wild_card_result(self):
+        # No wild-card winner can out-seed seed 1, so place 0 is settled from the start.
+        teams = slot_teams(conference(), {})
+        assert teams[20] == (1, None) and teams[21] == (None, None)
+
+    def test_a_place_a_later_result_could_still_take_waits_for_it(self):
+        # 7 and 3 won; 4 or 5 is still to come and could rank above 7.
+        teams = slot_teams(conference(), {10: 7, 11: 3})
+        assert teams[20] == (1, None) and teams[21] == (3, None)
+
+    def test_a_place_is_settled_once_the_known_teams_outrank_any_that_can_arrive(self):
+        # Seeds 2 and 3 won; 4 v 5 is open, and neither can out-seed 2 or 3: places 1 and 2 are settled.
+        seeds = {n: n for n in range(1, 8)}
+        tree = [Slot(10, 0, T(2), T(7)), Slot(11, 0, T(3), T(6)), Slot(12, 0, T(4), T(5)),
+                Pool(1, 1, (T(1), W(10), W(11), W(12)), seeds),
+                Slot(20, 1, P(1, 1), P(1, 2)), Slot(21, 1, P(1, 0), P(1, 3)), Slot(30, 2, W(20), W(21))]
+        assert slot_teams(tree, {10: 2, 11: 3})[20] == (2, 3)
+        assert slot_teams(tree, {10: 7, 11: 3})[20] == (3, None)
 
     def test_the_top_seed_meets_the_lowest_seed_left(self):
         teams = slot_teams(conference(), {10: 7, 11: 3, 12: 4})
@@ -388,9 +403,12 @@ class TestRe_seedingFromAMembersOwnPicks:
         picks = {10: 7, 11: 6, 12: 5, 20: 1, 21: 7}
         assert 21 in bracket_pick_errors(conference(), picks)
 
-    def test_a_re_seeded_pick_needs_every_wild_card_pick_under_it(self):
-        picks = {10: 7, 11: 6, 20: 1}
-        assert 20 in bracket_pick_errors(conference(), picks)
+    def test_the_top_seed_can_be_picked_through_before_the_wild_card_picks(self):
+        assert bracket_pick_errors(conference(), {20: 1}) == {}
+
+    def test_a_re_seeded_pick_needs_the_picks_that_decide_its_place(self):
+        picks = {10: 7, 11: 6, 21: 6}
+        assert 21 in bracket_pick_errors(conference(), picks)
 
     def test_a_pick_stands_out_once_its_team_has_lost(self):
         assert pick_state(conference(), {10: 2, 11: 3, 12: 4}, 30, 7) == OUT
