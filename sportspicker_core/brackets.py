@@ -405,14 +405,18 @@ def doubling_points(rounds: int, *, first: int) -> list[int]:
 def pick_state(slots: Iterable[Slot | Pool], winners: Mapping[int, int], slot_id: int, team: int) -> str:
     """
     How a pick of `team` to win `slot_id` stands: RIGHT or WRONG once the
-    slot is decided; before that OUT if the team has already lost a game, so
-    the pick can no longer come good, and OPEN otherwise.
+    slot is decided; before that OUT if the pick can no longer come good
+    (the team has lost a game, or the game's two teams are known and it is
+    not one of them, as when a re-seeded round sends it to the other game),
+    and OPEN otherwise.
     """
     teams = slot_teams(slots, winners)
     if slot_id not in teams:
         raise ValueError(f"slot {slot_id} is not in the bracket")
     if slot_id in winners:
         return RIGHT if winners[slot_id] == team else WRONG
+    if None not in teams[slot_id] and team not in teams[slot_id]:
+        return OUT
     lost = any(team in teams[decided] and winner != team for decided, winner in winners.items()
                if decided in teams)
     return OUT if lost else OPEN

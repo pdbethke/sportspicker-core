@@ -517,6 +517,12 @@ MUTANTS = [
     ),
     (
         'sportspicker_core/brackets.py',
+        'brackets — standing: a pick reads as open in a game whose known teams do not include it',
+        '    if None not in teams[slot_id] and team not in teams[slot_id]:\n        return OUT',
+        '    if False:\n        return OUT',
+    ),
+    (
+        'sportspicker_core/brackets.py',
         'brackets — results: a team that was never in the game can be recorded as its winner',
         '    if team not in teams:',
         '    if False:',

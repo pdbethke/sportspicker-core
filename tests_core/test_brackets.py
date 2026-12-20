@@ -410,6 +410,10 @@ class TestRe_seedingFromAMembersOwnPicks:
         picks = {10: 7, 11: 6, 21: 6}
         assert 21 in bracket_pick_errors(conference(), picks)
 
+    def test_a_pick_is_out_once_re_seeding_sends_its_team_to_the_other_game(self):
+        # 2, 3 and 4 won: slot 21 is 2 v 3, so a pick of 4 there cannot come right, though 4 is alive.
+        assert pick_state(conference(), {10: 2, 11: 3, 12: 4}, 21, 4) == OUT
+
     def test_a_pick_stands_out_once_its_team_has_lost(self):
         assert pick_state(conference(), {10: 2, 11: 3, 12: 4}, 30, 7) == OUT
 
