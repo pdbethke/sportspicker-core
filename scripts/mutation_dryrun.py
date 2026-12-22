@@ -356,8 +356,68 @@ MUTANTS = [
     (
         'sportspicker_core/survivor.py',
         'survivor: a tie survives, as the winner engine would have it',
-        '    won = (outcome.is_scored and picked_team_id is not None\n           and outcome.winner_team_id == picked_team_id)',
-        '    won = result.is_correct',
+        '    if picked_team_id is None or winner is None:\n        right = False',
+        '    if picked_team_id is None or winner is None:\n        right = result.is_correct',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: a tie survives in a loser pool',
+        '    if picked_team_id is None or winner is None:\n        right = False',
+        '    if picked_team_id is None:\n        right = False',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: a loser pick is read as a winner pick',
+        '    elif side is WIN:',
+        '    elif True:',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: a pick with no team named is right on the loser side',
+        '    if picked_team_id is None or winner is None:\n        right = False',
+        '    if winner is None:\n        right = False',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: a loss is not counted toward lives',
+        '    losses += sum(v is ELIMINATED for v in slots)',
+        '    losses += 0',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        "survivor: the round that puts a member out drops that round's wins",
+        '    return wins, losses, losses >= lives',
+        '    return (wins - sum(v is SURVIVED for v in slots) if losses >= lives else wins), losses, losses >= lives',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: a pending second slot completes the round',
+        '            if PENDING in slots:',
+        '            if slots[0] is PENDING:',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: lives are off by one (a member is out only past their last life)',
+        '    return wins, losses, losses >= lives',
+        '    return wins, losses, losses > lives',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: zero lives is accepted',
+        'or lives < 1:',
+        'or lives < 0:',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: a round with no verdicts is read as nothing happening',
+        '    if not slots:\n        raise ValueError(',
+        '    if False:\n        raise ValueError(',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: a pending slot of a member who went out this round is ignored',
+        '            if PENDING in slots:\n                pending = True',
+        '            if PENDING in slots and not out:\n                pending = True',
     ),
     (
         'sportspicker_core/survivor.py',
@@ -416,8 +476,8 @@ MUTANTS = [
     (
         'sportspicker_core/survivor.py',
         "history: a member's loss is not read",
-        '        elif verdict is ELIMINATED:\n            out_in = index\n',
-        '        elif False:\n            out_in = index\n',
+        '        if out:\n            out_in = index\n',
+        '        if False:\n            out_in = index\n',
     ),
     (
         'sportspicker_core/survivor.py',

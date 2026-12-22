@@ -4,9 +4,33 @@ Versions follow [semantic versioning](https://semver.org/); before 1.0, a
 minor version may break the API, and each one that does says so. Releases are
 tagged `vX.Y.Z` on this repository. The package is not published to PyPI;
 depend on a tag's archive, for example
-`sportspicker-core @ https://github.com/pdbethke/sportspicker-core/archive/refs/tags/v0.3.0.tar.gz`.
+`sportspicker-core @ https://github.com/pdbethke/sportspicker-core/archive/refs/tags/v0.4.0.tar.gz`.
 
-## Unreleased
+## 0.4.0
+
+### Breaking
+
+Survivor pools; every caller changes.
+
+- `rounds_survived` is gone from `SurvivorStanding` and `SurvivorHistory`.
+  They carry `wins` and `losses` instead; a member's score is `wins`,
+  including the wins in the round that put them out.
+- `survivor_result(..., *, side)` takes a required `SurvivorSide`.
+- `survivor_history(rounds, *, lives)` and `survivor_pool(entrants, rounds, *,
+  lives)` take a required `lives`, and each round is a sequence of verdicts
+  (one per pick) rather than a single verdict. A one-pick, one-life pool
+  passes `(verdict,)` and `lives=1`.
+
+### Added
+
+- `SurvivorSide`, `WIN` and `LOSE`: a survivor pool can pick a team to lose
+  outright ("last loser") as well as to win. A tie is wrong on either side.
+- Lives: a member is out in the first round where their ELIMINATED verdicts
+  reach `lives`. `lives` below 1 raises `ValueError`.
+- Several picks a round: a round is complete when nobody who was still in at
+  its start has a PENDING verdict in it.
+
+### Also in this version
 
 - `brackets.py`: a bracket can re-seed between rounds. A `Pool` fills one
   round's slots from its entrants (seeded teams or earlier winners) ranked

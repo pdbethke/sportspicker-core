@@ -81,7 +81,7 @@ the last place, and the tests compare with `==`.
 | `engines/` | who was right — binary sports and MMA, from plain `PickInput` / `MatchOutcome` dataclasses |
 | `formats.py` | how a round weights its scored picks — confidence points (a correct pick earns its 1..N stake) and the slate rule (distinct, in range) |
 | `spreads.py` | against the spread — whether the picked side covered the home line; a push is right for everyone |
-| `survivor.py` | survivor pools — a pick survives only by winning (a tie eliminates), a team once, and the pool's standings and deciding round |
+| `survivor.py` | survivor pools — lives, a winner or loser side, one or more picks a round (a tie is wrong on either side), a team once, and the pool's standings and deciding round |
 | `missed.py` | missed picks — the side an auto-pick takes, the stakes it uses, and what a missed round is worth under the lowest-score rule |
 | `brackets.py` | knockout brackets, fixed or re-seeded between rounds — what makes a tree whole, who is in each game, whether a member's picks hang together, and which results a correction makes stale |
 | `registry.py` | which engine a sport resolves to; an unregistered sport is refused |
