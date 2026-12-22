@@ -1,7 +1,8 @@
 """
 Survivor: each round a member picks a team, never the same team twice, and
-a pick that goes wrong costs a life. The pool is won by whoever lasts longest
-and, among those who go out together, by whoever won more picks.
+a pick that goes wrong costs a life. A member's score is
+their winning picks, so with several picks a round a member who lasts longer
+can still score less than one who went out sooner.
 
 A pool is set up by three choices the caller makes and passes in, none of
 which has a default here:
@@ -84,7 +85,8 @@ class SurvivorStanding:
     alive: bool
     #: Winning picks, up to and including the round that put the member out.
     wins: int
-    #: Wrong picks, up to and including the round that put the member out.
+    #: Wrong or missing picks, up to and including the round that put the
+    #: member out. It can exceed ``lives`` when two picks lose in that round.
     losses: int
     #: Index of the round that put the member out; None while alive.
     eliminated_in: int | None
@@ -96,7 +98,8 @@ class SurvivorHistory:
     alive: bool
     #: Winning picks, up to and including the round that put the member out.
     wins: int
-    #: Wrong picks, up to and including the round that put the member out.
+    #: Wrong or missing picks, up to and including the round that put the
+    #: member out. It can exceed ``lives`` when two picks lose in that round.
     losses: int
     #: Index of the round that put the member out; None while alive.
     eliminated_in: int | None
@@ -142,7 +145,7 @@ def survivor_pick_error(team_id: int | None, used_team_ids: Iterable[int]) -> st
     """Why `team_id` cannot be a member's survivor pick, given the teams
     their other rounds already used; None if it can."""
     if team_id is None:
-        return "a survivor pick names the team to win"
+        return "a survivor pick names a team"
     if team_id in set(used_team_ids):
         return "that team has already been used in this survivor pool; each team once"
     return None

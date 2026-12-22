@@ -121,7 +121,7 @@ class TestTheTeamRule:
         assert "already" in survivor_pick_error(3, {3, 4})
 
     def test_no_team_is_refused(self):
-        assert survivor_pick_error(None, set()) is not None
+        assert survivor_pick_error(None, set()) == "a survivor pick names a team"
 
 
 class TestThePool:
@@ -279,6 +279,12 @@ class TestLivesAndSeveralPicksARound:
         assert pool.standings[1].wins == 2 and pool.standings[2].wins == 1
         assert (pool.standings[1].losses, pool.standings[2].losses) == (0, 1)
         assert pool.decided_in == 1  # every round complete
+
+    def test_the_order_of_verdicts_inside_a_round_does_not_matter(self):
+        one = survivor_pool([1], [{1: (ELIMINATED, SURVIVED)}], lives=1).standings[1]
+        other = survivor_pool([1], [{1: (SURVIVED, ELIMINATED)}], lives=1).standings[1]
+        assert one == other
+        assert (one.alive, one.wins, one.losses, one.eliminated_in) == (False, 1, 1, 0)
 
     def test_the_pool_reads_lives_per_member(self):
         pool = survivor_pool([1, 2], [{1: (ELIMINATED,), 2: (ELIMINATED,)},
