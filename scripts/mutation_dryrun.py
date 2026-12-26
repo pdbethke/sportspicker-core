@@ -677,6 +677,48 @@ MUTANTS = [
         '    lost = any(team in teams[decided] and winner != team for',
         '    lost = any(team in teams[decided] for',
     ),
+    (
+        "sportspicker_core/formats.py",
+        "pick any N: a short round asks for more games than it has",
+        "    return min(picks_per_round, game_count)",
+        "    return picks_per_round",
+    ),
+    (
+        "sportspicker_core/formats.py",
+        "best bets: a wrong one is paid",
+        "points_earned=points if result.is_correct else 0)",
+        "points_earned=points)",
+    ),
+    (
+        "sportspicker_core/formats.py",
+        "best bets: one worth a plain pick is accepted",
+        "    if points < 2:",
+        "    if points < 1:",
+    ),
+    (
+        "sportspicker_core/drops.py",
+        "dropped rounds: they drop as soon as that many have finished, leaving nothing",
+        "    if len(rounds) <= drop:",
+        "    if len(rounds) < drop:",
+    ),
+    (
+        "sportspicker_core/drops.py",
+        "dropped rounds: wins no longer settle equal points",
+        "(rounds[i].points, rounds[i].wins, i)",
+        "(rounds[i].points, i)",
+    ),
+    (
+        "sportspicker_core/drops.py",
+        "dropped rounds: the later of two equal rounds goes",
+        "(rounds[i].points, rounds[i].wins, i)",
+        "(rounds[i].points, rounds[i].wins, -i)",
+    ),
+    (
+        "sportspicker_core/drops.py",
+        "dropped rounds: the best rounds go instead of the worst",
+        "sorted(worst[:drop])",
+        "sorted(worst[-drop:])",
+    ),
 ]
 
 

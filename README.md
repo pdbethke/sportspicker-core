@@ -79,7 +79,8 @@ the last place, and the tests compare with `==`.
 | `budgets.py` | what each contest contributes |
 | `strategies/` | how each rule weighs a round |
 | `engines/` | who was right — binary sports and MMA, from plain `PickInput` / `MatchOutcome` dataclasses |
-| `formats.py` | how a round weights its scored picks — confidence points (a correct pick earns its 1..N stake) and the slate rule (distinct, in range) |
+| `formats.py` | how a round weights its scored picks — confidence points (a correct pick earns its 1..N stake), the slate rule (distinct, in range), best bets, and how many picks a round takes |
+| `drops.py` | which of a member's worst rounds leave a contest's total |
 | `spreads.py` | against the spread — whether the picked side covered the home line; a push is right for everyone |
 | `survivor.py` | survivor pools — lives, a winner or loser side, one or more picks a round (a tie is wrong on either side), a team once, and the pool's standings and deciding round |
 | `missed.py` | missed picks — the side an auto-pick takes, the stakes it uses, and what a missed round is worth under the lowest-score rule |

@@ -22,11 +22,12 @@ from .brackets import (
     slot_teams, stale_winners, top_against_bottom, winner_error,
 )
 from .budgets import resolve_budgets
+from .drops import RoundTotal, dropped_rounds
 from .engines import (
     BaseScoringEngine, BinaryScoringEngine, FightResult, MatchOutcome,
     MmaScoringEngine, PickInput, ScoringResult, Side, all_in_points,
 )
-from .formats import confidence_points, confidence_slate_error
+from .formats import best_bet_points, confidence_points, confidence_slate_error, picks_asked
 from .missed import auto_pick_side, fill_confidence, replacement_points
 from .spreads import against_the_spread, check_line
 from .survivor import (
@@ -56,6 +57,7 @@ __all__ = [
     "BaseScoringEngine", "BinaryScoringEngine", "MmaScoringEngine", "ScoringResult",
     "FightResult", "MatchOutcome", "PickInput", "Side", "all_in_points",
     "confidence_points", "confidence_slate_error", "against_the_spread", "check_line",
+    "best_bet_points", "picks_asked", "RoundTotal", "dropped_rounds",
     "auto_pick_side", "fill_confidence", "replacement_points",
     "ELIMINATED", "LOSE", "NO_CONTEST", "PENDING", "SURVIVED", "WIN", "SurvivorHistory", "SurvivorPool",
     "SurvivorSide", "SurvivorStanding", "Verdict",

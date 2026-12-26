@@ -33,6 +33,12 @@ Survivor pools; every caller changes.
 - Several picks a round: a round is complete when nobody who was still in at
   its start has a PENDING verdict in it.
 
+- `picks_asked`: how many picks a round takes when a contest asks for some of
+  its games rather than all.
+- `best_bet_points`: a marked pick pays more when right, and nothing when wrong.
+- `dropped_rounds` and `RoundTotal`: which of a member's rounds leave a
+  contest's total when it forgives the worst ones.
+
 ### Also in this version
 
 - `brackets.py`: a bracket can re-seed between rounds. A `Pool` fills one

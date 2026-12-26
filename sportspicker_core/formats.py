@@ -3,9 +3,11 @@ Pick formats: how a round weights the picks an engine has already scored.
 
 An engine answers "was this pick right, and what is it worth on its own?".
 A format answers a different question, asked across a member's whole slate
-for a round. The one format here is **confidence points**, the common
-pick'em rule: in a round of N games a member ranks each pick with a distinct
-value from 1 to N, and a correct pick earns its value instead of a point.
+for a round. The main one is **confidence points**, the common pick'em rule:
+in a round of N games a member ranks each pick with a distinct value from 1
+to N, and a correct pick earns its value instead of a point. Two smaller
+rules sit beside it: a **best bet**, a marked pick that pays more when right,
+and how many picks a round takes when a contest asks for some of its games.
 
 It sits beside the engines rather than inside them on purpose. An engine
 sees one pick and one match; the slate rule (distinct values, each within
@@ -106,3 +108,38 @@ def confidence_slate_error(values: Iterable[int], game_count: int) -> str | None
         listed = ", ".join(str(v) for v in repeated)
         return f"each confidence value can be used once; {listed} is used more than once"
     return None
+
+
+def picks_asked(picks_per_round: int | None, game_count: int) -> int:
+    """
+    The most picks a round of `game_count` games takes from a member: every
+    game when `picks_per_round` is None, else that many, or all the games of
+    a round that has fewer.
+
+    In a confidence contest this is the N of the slate's 1..N.
+    """
+    _check_int(game_count, "the game count")
+    if game_count < 0:
+        raise ValueError(f"the game count cannot be negative, not {game_count}")
+    if picks_per_round is None:
+        return game_count
+    _check_int(picks_per_round, "the number of picks a round")
+    if picks_per_round < 1:
+        raise ValueError(f"a round takes at least 1 pick, not {picks_per_round}")
+    return min(picks_per_round, game_count)
+
+
+def best_bet_points(result: ScoringResult, points: int) -> ScoringResult:
+    """
+    The result of a pick marked as a best bet: `points` if it was right,
+    nothing if it was wrong. A wrong one takes nothing away: a round's points
+    are weights, which cannot be negative.
+
+    `result` must have paid 0 or 1, as for confidence points. `points` below 2
+    raises: a best bet worth no more than a plain pick marks nothing.
+    """
+    _check_unit_result(result, "best bets")
+    _check_int(points, "a best bet's points")
+    if points < 2:
+        raise ValueError(f"a best bet pays at least 2 points, not {points}")
+    return dataclasses.replace(result, points_earned=points if result.is_correct else 0)

@@ -11,7 +11,9 @@ could make.
 """
 import pytest
 
-from sportspicker_core import ScoringResult, confidence_points, confidence_slate_error
+from sportspicker_core import (
+    ScoringResult, best_bet_points, confidence_points, confidence_slate_error, picks_asked,
+)
 
 
 def _result(correct: bool, points: int, tiebreaker=None) -> ScoringResult:
@@ -150,3 +152,55 @@ class TestTheGuaranteeHolds:
         awards = award_round(scores, weights, Decimal("250"), params,
                              is_baseline=strategy.is_baseline)
         assert sum(a.points_awarded for a in awards) == Decimal("250")
+
+
+class TestPicksAsked:
+    def test_none_asks_for_every_game(self):
+        assert picks_asked(None, 14) == 14
+
+    def test_a_number_asks_for_that_many(self):
+        assert picks_asked(5, 14) == 5
+
+    def test_a_short_round_asks_for_the_games_it_has(self):
+        assert picks_asked(5, 3) == 3
+        assert picks_asked(5, 0) == 0
+
+    @pytest.mark.parametrize("number", [0, -1])
+    def test_a_round_that_takes_no_picks_is_refused(self, number):
+        with pytest.raises(ValueError, match="at least 1"):
+            picks_asked(number, 14)
+
+    @pytest.mark.parametrize("number, games", [(True, 5), (5.0, 5), ("5", 5), (5, "5"), (None, None)])
+    def test_non_integers_are_refused(self, number, games):
+        with pytest.raises(TypeError):
+            picks_asked(number, games)
+
+    def test_a_negative_game_count_is_refused(self):
+        with pytest.raises(ValueError, match="negative"):
+            picks_asked(None, -1)
+
+
+class TestBestBet:
+    def test_a_right_one_earns_its_points(self):
+        assert best_bet_points(_result(True, 1), 2).points_earned == 2
+
+    def test_a_wrong_one_earns_nothing_and_costs_nothing(self):
+        assert best_bet_points(_result(False, 0), 3).points_earned == 0
+
+    def test_correctness_and_tiebreaker_pass_through(self):
+        paid = best_bet_points(_result(True, 1, tiebreaker=4), 2)
+        assert (paid.is_correct, paid.tiebreaker_score) == (True, 4)
+
+    @pytest.mark.parametrize("points", [1, 0, -2])
+    def test_one_worth_no_more_than_a_plain_pick_is_refused(self, points):
+        with pytest.raises(ValueError, match="at least 2"):
+            best_bet_points(_result(True, 1), points)
+
+    @pytest.mark.parametrize("points", [True, 2.0, "2", None])
+    def test_points_that_are_not_an_integer_are_refused(self, points):
+        with pytest.raises(TypeError):
+            best_bet_points(_result(True, 1), points)
+
+    def test_an_engine_that_weights_its_own_picks_is_refused(self):
+        with pytest.raises(ValueError, match="best bets"):
+            best_bet_points(_result(True, 5), 2)
