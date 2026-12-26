@@ -25,7 +25,7 @@ from decimal import Decimal
 import pytest
 
 from sportspicker_core import (
-    ELIMINATED, LOSE, PENDING, SURVIVED, WIN, FightResult, MatchOutcome, RoundScore, ScoringResult, Side,
+    ELIMINATED, LOSE, NO_CONTEST, PENDING, SURVIVED, WIN, FightResult, MatchOutcome, RoundScore, ScoringResult, Side,
     SurvivorSide,
     award_round, normalization_registry, survivor_history, survivor_pick_error, survivor_pool,
     survivor_result,
@@ -197,6 +197,24 @@ class TestThePool:
     def test_an_unknown_verdict_is_refused(self):
         with pytest.raises(ValueError, match="verdict"):
             survivor_pool([1], [{1: ("won",)}], lives=1)
+
+
+class TestANoContest:
+    """A pick on a game that is never played: nobody won it and nobody lost
+    it (Peter, 2026-12-25: it no longer counts as a win)."""
+
+    def test_it_neither_wins_nor_costs_a_life(self):
+        h = survivor_history([(SURVIVED,), (NO_CONTEST,), (SURVIVED,)], lives=1)
+        assert (h.alive, h.wins, h.losses, h.eliminated_in) == (True, 2, 0, None)
+
+    def test_it_does_not_hide_the_loss_beside_it(self):
+        h = survivor_history([(NO_CONTEST, ELIMINATED)], lives=1)
+        assert (h.alive, h.wins, h.losses, h.eliminated_in) == (False, 0, 1, 0)
+
+    def test_it_completes_the_round(self):
+        pool = survivor_pool([1, 2], [{1: (NO_CONTEST,), 2: (ELIMINATED,)}], lives=1)
+        assert pool.decided_in == 0
+        assert pool.standings[1].alive and pool.standings[1].wins == 0
 
 
 class TestAMembersHistory:

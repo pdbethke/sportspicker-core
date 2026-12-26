@@ -415,6 +415,24 @@ MUTANTS = [
     ),
     (
         'sportspicker_core/survivor.py',
+        'survivor: a no contest counts as a win',
+        '    wins += sum(v is SURVIVED for v in slots)',
+        '    wins += sum(v in (SURVIVED, NO_CONTEST) for v in slots)',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: a no contest costs a life',
+        '    losses += sum(v is ELIMINATED for v in slots)',
+        '    losses += sum(v in (ELIMINATED, NO_CONTEST) for v in slots)',
+    ),
+    (
+        'sportspicker_core/survivor.py',
+        'survivor: a no contest holds the round open',
+        '            if PENDING in slots:',
+        '            if PENDING in slots or NO_CONTEST in slots:',
+    ),
+    (
+        'sportspicker_core/survivor.py',
         'survivor: a pending slot of a member who went out this round is ignored',
         '            if PENDING in slots:\n                pending = True',
         '            if PENDING in slots and not out:\n                pending = True',

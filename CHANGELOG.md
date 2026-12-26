@@ -27,6 +27,9 @@ Survivor pools; every caller changes.
   outright ("last loser") as well as to win. A tie is wrong on either side.
 - Lives: a member is out in the first round where their ELIMINATED verdicts
   reach `lives`. `lives` below 1 raises `ValueError`.
+- `NO_CONTEST`: the verdict of a pick on a game that will not be played. It
+  costs no life and is not a win; callers used to pass `SURVIVED`, which now
+  means the pick won.
 - Several picks a round: a round is complete when nobody who was still in at
   its start has a PENDING verdict in it.
 

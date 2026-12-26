@@ -42,7 +42,7 @@ where nobody scored, which ``award_round`` already splits evenly. The
 guarantee needs nothing new.
 
 The caller turns its own rows into verdicts. A cancelled round is not a
-round here at all; a pick on a game that will not be played survives it;
+round here at all; a pick on a game that will not be played is NO_CONTEST;
 a member with no pick once picking has closed is eliminated. Those are the
 caller's to decide because they depend on what it stores; this module only
 counts.
@@ -61,11 +61,15 @@ class Verdict(Enum):
     SURVIVED = "survived"
     #: Their pick lost or tied, or they made none in time.
     ELIMINATED = "eliminated"
+    #: Their game will not be played: no life lost, and no win, since nobody
+    #: won it (Peter, 2026-12-25).
+    NO_CONTEST = "no_contest"
     #: Not known yet: their game is still to be decided, or they may still pick.
     PENDING = "pending"
 
 
-SURVIVED, ELIMINATED, PENDING = Verdict.SURVIVED, Verdict.ELIMINATED, Verdict.PENDING
+SURVIVED, ELIMINATED = Verdict.SURVIVED, Verdict.ELIMINATED
+NO_CONTEST, PENDING = Verdict.NO_CONTEST, Verdict.PENDING
 
 
 class SurvivorSide(Enum):
@@ -172,7 +176,8 @@ def _read_round(slots: Sequence[Verdict], wins: int, losses: int, lives: int):
     One round's verdicts for a member still in: the new (wins, losses), and
     whether that round puts them out. Every verdict of the round counts, even
     past the life that ends the run, so the order of picks inside a round
-    never changes a score. A PENDING one counts for nothing yet.
+    never changes a score. A PENDING one counts for nothing yet, and a
+    NO_CONTEST one never counts for anything.
     """
     wins += sum(v is SURVIVED for v in slots)
     losses += sum(v is ELIMINATED for v in slots)
